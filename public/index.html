@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Board</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Crect x='6' y='7' width='5' height='18' fill='%23F2EEE6'/%3E%3Crect x='13.5' y='7' width='5' height='12' fill='%232F5BFF'/%3E%3Crect x='21' y='7' width='5' height='7' fill='%230FA958'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand">PRODUCT<span>BOARD</span></h1>
+    <label class="search">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search stories, labels, people…" autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+    <button id="mine" class="toggle" aria-pressed="false">Mine</button>
+    <button id="new" class="btn primary">+ New story</button>
+    <div class="me" id="me" title=""></div>
+  </header>
+
+  <main id="board" class="board" aria-live="polite"></main>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Story details">
+    <div class="drawer-inner" id="drawer-inner"></div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

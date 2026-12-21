@@ -83,7 +83,7 @@ function matches(s) {
   if (state.mine && s.assignee !== state.me.email) return false;
   const q = state.q.trim().toLowerCase();
   if (!q) return true;
-  const hay = [s.key, s.title, s.description, s.labels.join(" "), s.assignee ? personName(s.assignee) : "", s.priority, statusName(s.status)]
+  const hay = [s.key, s.title, s.description, s.labels.join(" "), s.assignee ? personName(s.assignee) : "", s.priority, s.type, statusName(s.status)]
     .join(" ")
     .toLowerCase();
   return q.split(/\s+/).every((t) => hay.includes(t));
@@ -116,8 +116,8 @@ function renderCard(s) {
   const next = STATUSES[idx + 1];
   const card = h(
     "article",
-    { class: "card", draggable: "true", tabindex: "0", "data-id": s.id, role: "button", "aria-label": `${s.key} ${s.title}` },
-    h("div", { class: "card-top" }, h("span", { class: "key" }, s.key), h("span", { class: "pri", "data-p": s.priority }, `${BARS[s.priority]} ${s.priority}`)),
+    { class: "card", "data-type": s.type, draggable: "true", tabindex: "0", "data-id": s.id, role: "button", "aria-label": `${s.key} ${s.title}` },
+    h("div", { class: "card-top" }, h("span", { class: "key" }, s.key, s.type === "bug" ? h("span", { class: "bug-tag" }, "BUG") : null), h("span", { class: "pri", "data-p": s.priority }, `${BARS[s.priority]} ${s.priority}`)),
     h("h3", {}, s.title),
     s.labels.length ? h("div", { class: "labels" }, s.labels.map((l) => h("span", { class: "label" }, l))) : null,
     h(
@@ -252,6 +252,15 @@ function prioritySelect(value, onchange) {
     PRIORITIES.map((p) => h("option", { value: p, selected: p === value }, p[0].toUpperCase() + p.slice(1)))
   );
 }
+function typePills(value, onchange) {
+  return h(
+    "div",
+    { class: "type-pills", role: "group", "aria-label": "Type" },
+    [["story", "Story"], ["bug", "Bug"]].map(([id, name]) =>
+      h("button", { type: "button", "data-t": id, "aria-pressed": String(id === value), onclick: () => onchange(id) }, name)
+    )
+  );
+}
 function statusPills(value, onchange) {
   return h(
     "div",
@@ -367,6 +376,7 @@ function renderDetail(d) {
       h("button", { class: "d-close", "aria-label": "Close", onclick: closeDrawer }, "×")),
     title,
     h("div", { class: "fields" },
+      h("div", { class: "field wide" }, h("label", {}, "Type"), typePills(d.type, async (v) => { await patch(d.id, { type: v }); openStory(d.id, true); })),
       h("div", { class: "field wide" }, h("label", {}, "Status"), statusPills(d.status, (s) => moveStory(d.id, s, null))),
       h("div", { class: "field" }, h("label", {}, "Assignee"), personSelect(d.assignee, async (v) => { await patch(d.id, { assignee: v }); openStory(d.id, true); })),
       h("div", { class: "field" }, h("label", {}, "Priority"), prioritySelect(d.priority, async (v) => { await patch(d.id, { priority: v }); openStory(d.id, true); })),
@@ -390,6 +400,7 @@ function activityText(a) {
     case "created": return `${who} created this ${a.detail}`;
     case "moved": return `${who} moved it ${a.detail}`;
     case "assigned": return `${who} assigned it to ${a.detail}`;
+    case "type": return `${who} changed type ${a.detail}`;
     case "priority": return `${who} changed priority ${a.detail}`;
     case "edited": return `${who} edited ${a.detail}`;
     case "commented": return `${who} commented`;
@@ -400,7 +411,7 @@ function activityText(a) {
 // ---------- new story ----------
 function openNew(defaultStatus = "created") {
   state.openId = "new";
-  const draft = { title: "", description: "", status: defaultStatus, assignee: null, priority: "medium", labels: [] };
+  const draft = { title: "", description: "", status: defaultStatus, assignee: null, priority: "medium", type: "story", labels: [] };
 
   const title = h("textarea", { class: "d-title", rows: "1", maxlength: "200", placeholder: "What's the story?", "aria-label": "Title" });
   title.addEventListener("input", () => autoGrow(title));
@@ -408,6 +419,9 @@ function openNew(defaultStatus = "created") {
   const desc = h("textarea", { placeholder: "Context, acceptance criteria, links…" });
   const labels = h("input", { type: "text", placeholder: "bug, checkout, mobile", maxlength: "200" });
   const pills = h("div");
+  const typeBox = h("div");
+  const drawType = () => typeBox.replaceChildren(typePills(draft.type, (t) => { draft.type = t; drawType(); }));
+  drawType();
   const drawPills = () => pills.replaceChildren(statusPills(draft.status, (s) => { draft.status = s; drawPills(); }));
   drawPills();
 
@@ -433,6 +447,7 @@ function openNew(defaultStatus = "created") {
       h("div", { class: "d-head" }, h("span", { class: "d-key" }, "NEW STORY"), h("button", { class: "d-close", "aria-label": "Close", onclick: closeDrawer }, "×")),
       title,
       h("div", { class: "fields" },
+        h("div", { class: "field wide" }, h("label", {}, "Type"), typeBox),
         h("div", { class: "field wide" }, h("label", {}, "Status"), pills),
         h("div", { class: "field" }, h("label", {}, "Assignee"), personSelect(null, (v) => (draft.assignee = v))),
         h("div", { class: "field" }, h("label", {}, "Priority"), prioritySelect("medium", (v) => (draft.priority = v))),

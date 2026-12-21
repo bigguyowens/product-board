@@ -2,7 +2,7 @@ import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { openDb, nameFromEmail, STATUSES, PRIORITIES } from "./db.js";
+import { openDb, nameFromEmail, STATUSES, PRIORITIES, TYPES } from "./db.js";
 import { makeAuth } from "./auth.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -33,6 +33,7 @@ const rowToStory = (r) => ({
   description: r.description,
   status: r.status,
   priority: r.priority,
+  type: r.type || "story",
   assignee: r.assignee,
   labels: JSON.parse(r.labels || "[]"),
   position: r.position,
@@ -132,19 +133,21 @@ app.post("/api/stories", async (req, reply) => {
   if (!title) return reply.code(400).send({ error: "Title is required" });
   const status = STATUSES.includes(b.status) ? b.status : "created";
   const priority = PRIORITIES.includes(b.priority) ? b.priority : "medium";
+  const type = TYPES.includes(b.type) ? b.type : "story";
   const assignee = validAssignee(b.assignee);
   if (assignee === undefined) return reply.code(400).send({ error: "Unknown assignee" });
   const t = now();
   const info = db
     .prepare(
-      `INSERT INTO stories (title, description, status, priority, assignee, labels, position, created_by, created_at, updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?)`
+      `INSERT INTO stories (title, description, status, priority, type, assignee, labels, position, created_by, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)`
     )
     .run(
       title,
       String(b.description || "").slice(0, 20000),
       status,
       priority,
+      type,
       assignee,
       JSON.stringify(cleanLabels(b.labels)),
       nextPosition(status),
@@ -179,6 +182,13 @@ app.patch("/api/stories/:id", async (req, reply) => {
     if (b.priority !== cur.priority) {
       sets.push("priority = ?"); vals.push(b.priority);
       changes.push(["priority", `${cur.priority} → ${b.priority}`]);
+    }
+  }
+  if (b.type !== undefined) {
+    if (!TYPES.includes(b.type)) return reply.code(400).send({ error: "Bad type" });
+    if (b.type !== cur.type) {
+      sets.push("type = ?"); vals.push(b.type);
+      changes.push(["type", `${cur.type} → ${b.type}`]);
     }
   }
   if (b.assignee !== undefined) {

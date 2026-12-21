@@ -4,6 +4,7 @@
 @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/plex-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
+  --bug: #e8731a;
   --ink: #17100a;
   --paper: #f2ebda;
   --card: #ffffff;
@@ -125,7 +126,7 @@ kbd { font: 700 12px var(--mono); border: 2px solid var(--ink); padding: 0 7px; 
   padding: 16px 20px;
   border-bottom: 4px solid var(--ink);
 }
-.lane[data-status="deployed"] .lane-head { background: var(--ink); color: var(--paper); }
+.lane[data-status="deployed"] .lane-head { background: var(--moss); color: var(--ink); }
 .lane-head .num { font: 400 64px/0.9 var(--head); display: block; }
 .lane-head h2 { margin: 6px 0 0; font: 400 18px/1 var(--head); text-transform: uppercase; }
 .lane-head .count { font: 700 14px var(--mono); border: 3px solid currentColor; padding: 4px 10px; font-variant-numeric: tabular-nums; }
@@ -324,3 +325,17 @@ kbd { font: 700 12px var(--mono); border: 2px solid var(--ink); padding: 0 7px; 
   .fields { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---- story vs bug ---- */
+.card[data-type="bug"] { border-left: 10px solid var(--bug); background: #fff7ef; }
+.bug-tag { display: inline-block; margin-left: 8px; padding: 1px 6px; background: var(--bug); color: var(--ink); font: 700 10px var(--mono); letter-spacing: 0.08em; }
+.type-pills { display: grid; grid-template-columns: repeat(2, 1fr); border: 3px solid var(--ink); }
+.type-pills button {
+  font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 12px 8px; background: transparent; color: var(--ink); border: 0; border-right: 3px solid var(--ink); cursor: pointer; border-radius: 0;
+}
+.type-pills button:last-child { border-right: 0; }
+.type-pills button:hover { background: var(--moss); }
+.type-pills button[data-t="bug"]:hover { background: var(--bug); }
+.type-pills button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.type-pills button[data-t="bug"][aria-pressed="true"] { background: var(--bug); color: var(--ink); }

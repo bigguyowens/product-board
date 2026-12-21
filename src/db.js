@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const STATUSES = ["created", "in_progress", "qa", "deployed"];
+export const TYPES = ["story", "bug"];
 export const PRIORITIES = ["low", "medium", "high", "critical"];
 
 export function openDb(file) {
@@ -48,6 +49,8 @@ export function openDb(file) {
     CREATE INDEX IF NOT EXISTS activity_story ON activity(story_id, id);
     CREATE INDEX IF NOT EXISTS comments_story ON comments(story_id, id);
   `);
+  const cols = db.prepare("PRAGMA table_info(stories)").all().map((c) => c.name);
+  if (!cols.includes("type")) db.exec("ALTER TABLE stories ADD COLUMN type TEXT NOT NULL DEFAULT 'story'");
   return db;
 }
 

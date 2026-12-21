@@ -5,6 +5,7 @@ const STATUSES = [
   { id: "deployed", name: "Deployed", empty: "Nothing shipped yet." },
 ];
 const PRIORITIES = ["low", "medium", "high", "critical"];
+const BARS = { low: "■□□□", medium: "■■□□", high: "■■■□", critical: "■■■■" };
 const statusName = (id) => STATUSES.find((s) => s.id === id)?.name ?? id;
 
 const state = {
@@ -102,7 +103,7 @@ function renderBoard() {
     const el = h(
       "section",
       { class: "lane", "data-status": lane.id },
-      h("header", { class: "lane-head" }, h("h2", {}, lane.name), h("div", { class: "count" }, String(cards.length))),
+      h("header", { class: "lane-head" }, h("div", {}, h("span", { class: "num" }, "0" + (STATUSES.indexOf(lane) + 1)), h("h2", {}, lane.name)), h("div", { class: "count" }, String(cards.length))),
       body
     );
     wireDropZone(el, body, lane.id);
@@ -116,7 +117,7 @@ function renderCard(s) {
   const card = h(
     "article",
     { class: "card", draggable: "true", tabindex: "0", "data-id": s.id, role: "button", "aria-label": `${s.key} ${s.title}` },
-    h("div", { class: "card-top" }, h("span", { class: "key" }, s.key), h("span", { class: "pri", "data-p": s.priority }, s.priority)),
+    h("div", { class: "card-top" }, h("span", { class: "key" }, s.key), h("span", { class: "pri", "data-p": s.priority }, `${BARS[s.priority]} ${s.priority}`)),
     h("h3", {}, s.title),
     s.labels.length ? h("div", { class: "labels" }, s.labels.map((l) => h("span", { class: "label" }, l))) : null,
     h(
@@ -125,7 +126,7 @@ function renderCard(s) {
       s.assignee
         ? h("span", { class: "avatar", title: personName(s.assignee) }, initials(personName(s.assignee)))
         : h("span", { class: "avatar none", title: "Unassigned" }, "–"),
-      s.commentCount ? h("span", {}, `💬 ${s.commentCount}`) : null,
+      s.commentCount ? h("span", {}, `${s.commentCount} cmt`) : null,
       h("span", { class: "spacer" }),
       next
         ? h("button", {
